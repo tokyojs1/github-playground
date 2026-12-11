@@ -1,23 +1,36 @@
 # GitHub Playground
 
-Small, dependency-free utilities for maintaining JavaScript packages. The first tool checks that an npm package includes files its consumers need before publication.
+أداة بسيطة لفحص حزم JavaScript قبل نشرها على npm. تتأكد من أن الملفات التي يحتاجها المستخدم، مثل ملف التشغيل وتعريفات TypeScript، ستُضمَّن فعلًا في الحزمة. تعمل الأداة من دون تثبيت أي تبعيات إضافية.
 
-## Check a package preview
+**بواسطة [حسين عبدالله](https://github.com/tokyojs1)**
 
-Requires Node.js 18 or newer. From the npm package directory, preview the tarball's contents and pass the resulting manifest to this tool:
+## المتطلبات
+
+- Node.js 18 أو أحدث.
+- npm لإنشاء معاينة الحزمة.
+
+## الاستخدام
+
+افتح مجلد الحزمة التي تريد فحصها، ثم أنشئ معاينة باستخدام `npm pack --dry-run --json` ومرّرها إلى الأداة مع قائمة الملفات المطلوبة. هذا مثال لحزمة مثل `power-lavalink`:
 
 ```sh
 npm pack --dry-run --json > /tmp/npm-pack-preview.json
 node /path/to/github-playground/check-pack.mjs /tmp/npm-pack-preview.json README.md dist/index.js dist/index.d.ts
 ```
 
-Use paths relative to the package root and choose the files your package actually promises to ship. Write the preview outside the package directory so it cannot accidentally be included in a later pack. The command expects a single package preview. For a monorepo, run it separately for each package.
+استبدل `/path/to/github-playground` بمسار هذا المستودع على جهازك. اكتب مسارات الملفات المطلوبة نسبةً إلى جذر الحزمة، واحفظ ملف المعاينة خارج مجلد الحزمة حتى لا يُضمَّن فيها عند النشر. إذا كان المستودع يضم عدة حزم، افحص كل حزمة على حدة.
 
-Exit status is 0 when every requested file ships, 1 when any are missing, and 2 for usage errors or unreadable or invalid manifests.
+## نتيجة الفحص
 
-## Run the tests
+| رمز الخروج | المعنى |
+| :---: | --- |
+| `0` | جميع الملفات المطلوبة موجودة في معاينة الحزمة. |
+| `1` | ملف مطلوب واحد على الأقل مفقود. تطبع الأداة أسماء الملفات الناقصة. |
+| `2` | طريقة الاستدعاء غير صحيحة، أو تعذّرت قراءة ملف المعاينة، أو صيغة الملف غير صالحة. |
 
-From this repository's root, run:
+## تشغيل الاختبارات
+
+من جذر مستودع `github-playground`، شغّل:
 
 ```sh
 node --test test/check-pack.test.mjs
